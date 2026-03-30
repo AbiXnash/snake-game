@@ -1,6 +1,21 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+
+const loadView = (view?: String) => {
+    if (view === undefined) view = "index"
+
+    const filepath = join(process.cwd(), "view", view + ".html");
+    const html = readFileSync(filepath, "utf-8");
+    console.log(`[Server] Redirecting::${view}.html`)
+
+    return new Response(html, {
+        headers: { "Content-Type": "text/html" }
+    })
+}
+
 const routes: Record<string, (req: Request) => Response | Promise<Response>> = {
     "/": () => {
-        return new Response("Hello there!");
+        return loadView();
     },
     "/health": () => {
         return new Response("All fine");
@@ -15,8 +30,8 @@ const withCORS = (res: Response) => {
 }
 
 const logRequest = (req: Request) => {
-    console.log(`Request:  ${req.url} | IP: ${req.headers.get("host")}`);
-    console.log(`User-Agent:  ${req.headers.get("user-agent")}`);
+    console.log(`[Server] Request:  ${req.url} | IP: ${req.headers.get("host")}`);
+    console.log(`[Server] User-Agent:  ${req.headers.get("user-agent")}`);
 }
 
 
